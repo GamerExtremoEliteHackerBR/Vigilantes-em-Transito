@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!--<title>Sistema de Fluxo de Caixa - Com Fotos por VT</title>-->
+    <title>Vigilantes Em Trânsito</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .status-bar {
+            background: #e8f5e9;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .limits-table {
+            background: #fef5e7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #f39c12;
+        }
+
+            .limits-table h3 {
+                color: #e67e22;
+                margin-bottom: 10px;
+            }
+
+        .limits-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .limit-item {
+            background: white;
+            padding: 8px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+            .limit-item strong {
+                color: #e67e22;
+            }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 10px;
+        }
+
+            .form-section h2 {
+                color: #667eea;
+                margin-bottom: 20px;
+                font-size: 1.3em;
+            }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+            .input-field label {
+                font-weight: bold;
+                margin-bottom: 5px;
+                color: #555;
+            }
+
+            .input-field input {
+                padding: 10px;
+                border: 2px solid #e2e8f0;
+                border-radius: 8px;
+                font-size: 14px;
+                transition: all 0.3s ease;
+            }
+
+        .movement-row {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .movement-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+            .movement-header h3 {
+                color: #764ba2;
+            }
+
+        .btn-remove {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .vt-section {
+            border-top: 1px solid #e2e8f0;
+            margin-top: 15px;
+            padding-top: 15px;
+        }
+
+        .vt-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .vt-items {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .vt-item {
+            background: #f7fafc;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            text-align: center;
+        }
+
+            .vt-item label {
+                display: block;
+                font-weight: bold;
+                color: #764ba2;
+                margin-bottom: 5px;
+            }
+
+            .vt-item input[type="number"] {
+                width: 100%;
+                padding: 8px;
+                border: 2px solid #e2e8f0;
+                border-radius: 8px;
+                font-size: 14px;
+                text-align: center;
+                margin-bottom: 10px;
+            }
+
+        .photo-label {
+            font-size: 12px;
+            margin-top: 5px;
+            color: #666;
+        }
+
+        .photo-preview {
+            margin-top: 10px;
+            text-align: center;
+            min-height: 80px;
+        }
+
+            .photo-preview img {
+                max-width: 80px;
+                max-height: 80px;
+                border-radius: 8px;
+                cursor: pointer;
+                border: 2px solid #ddd;
+                padding: 3px;
+            }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-add {
+            background: #27ae60;
+            color: white;
+            padding: 10px 20px;
+            margin-top: 10px;
+        }
+
+        .btn-warning {
+            background: #e67e22;
+            color: white;
+        }
+
+        .developer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+        }
+
+            .developer span {
+                color: #764ba2;
+                font-weight: bold;
+            }
+
+        .limite-display {
+            font-size: 11px;
+            color: #666;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        @media (max-width: 1000px) {
+            .vt-items {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .vt-items {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!--<h1>📊 Sistema de Fluxo de Caixa</h1>-->
+        <h1>📊 Vigilantes Em Trânsito</h1>
+        <!--<div class="subtitle">Com foto da NF por VT em cada refeição</div>-->
+        <div class="subtitle">Sistema de Fluxo de Caixa - Com Fotos da NF por VT em cada refeição</div>
+
+        <div class="status-bar" id="statusBar">
+            🔄 Inicializando sistema...
+        </div>
+
+        <div class="limits-table">
+            <h3>📋 Tabela de Limites por Refeição</h3>
+            <div class="limits-grid">
+                <div class="limit-item"><strong>Café:</strong> R$ 30,00</div>
+                <div class="limit-item"><strong>Almoço:</strong> R$ 0,00 (dias úteis) / R$ 50,00 (Dom/Feriado)</div>
+                <div class="limit-item"><strong>Janta:</strong> R$ 75,00</div>
+                <div class="limit-item"><strong>Água:</strong> Uso consciente</div>
+            </div>
+        </div>
+
+        <form id="fluxoForm">
+            <div class="form-section">
+                <h2>💰 Dados Iniciais</h2>
+                <div class="input-group">
+                    <div class="input-field">
+                        <label>CAIXA Bruto:</label>
+                        <input type="number" id="caixaBruto" step="0.01">
+                    </div>
+                    <div class="input-field">
+                        <label>VT1 Inicial:</label>
+                        <input type="number" id="vt1Inicial" step="0.01">
+                    </div>
+                    <div class="input-field">
+                        <label>VT2 Inicial:</label>
+                        <input type="number" id="vt2Inicial" step="0.01">
+                    </div>
+                    <div class="input-field">
+                        <label>VT3 Inicial:</label>
+                        <input type="number" id="vt3Inicial" step="0.01">
+                    </div>
+                    <div class="input-field">
+                        <label>VT4 Inicial:</label>
+                        <input type="number" id="vt4Inicial" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>📝 Movimentações com Fotos da NF por VT</h2>
+                <div id="movementsContainer"></div>
+                <button type="button" class="btn btn-add" onclick="addMovementVazio()">+ Adicionar Movimentação</button>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="btn btn-primary" id="btnGerarFluxo" onclick="gerarFluxo()">🚀 Gerar Fluxo CX</button>
+                <button type="button" class="btn btn-secondary" onclick="limparTudo()">🗑️ Limpar Tudo</button>
+                <button type="button" class="btn btn-warning" onclick="exportarBackup()">💾 Exportar Backup</button>
+                <button type="button" class="btn btn-warning" onclick="importarBackup()">📂 Importar Backup</button>
+            </div>
+        </form>
+
+        <div class="developer">
+            <!--Desenvolvido por <span>Gamer Extremo</span> 🎮 | Foto da NF por VT-->
+            Desenvolvido por <span>Gamer Extremo</span> 🎮
+        </div>
+    </div>
+
+    <script>
+        // Configuração do IndexedDB
+        const DB_NAME = 'FluxoCaixaDB';
+        const DB_VERSION = 2;
+        const STORE_CONFIG = 'config';
+        const STORE_MOVEMENTS = 'movimentacoes';
+
+        let db = null;
+        let globalMovementCounter = 0;
+
+        function getLimite(tipo, data, isDomingo = false, isFeriado = false) {
+            const isDomingoOuFeriado = isDomingo || isFeriado;
+
+            const limites = {
+                'Café': 30,
+                'Almoço': isDomingoOuFeriado ? 50 : 0,
+                'Janta': 75,
+                'Água': 0
+            };
+            return limites[tipo] || 0;
+        }
+
+        function previewImage(input, previewId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const previewDiv = document.getElementById(previewId);
+                    if (previewDiv) {
+                        previewDiv.innerHTML = `<img src="${e.target.result}" alt="NF" onclick="window.open('${e.target.result}', '_blank')" style="cursor:pointer;">`;
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function restaurarFoto(previewId, fotoBase64) {
+            if (fotoBase64 && fotoBase64 !== 'null' && fotoBase64 !== 'undefined' && fotoBase64 !== '') {
+                const previewDiv = document.getElementById(previewId);
+                if (previewDiv) {
+                    previewDiv.innerHTML = `<img src="${fotoBase64}" alt="NF" onclick="window.open('${fotoBase64}', '_blank')" style="cursor:pointer;">`;
+                }
+            }
+        }
+
+        // Inicializar IndexedDB
+        function initIndexedDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+                request.onerror = (event) => {
+                    console.error('Erro ao abrir IndexedDB:', event);
+                    reject(event);
+                };
+
+                request.onsuccess = (event) => {
+                    db = event.target.result;
+                    console.log('IndexedDB conectado!');
+                    resolve(db);
+                };
+
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+
+                    if (!db.objectStoreNames.contains(STORE_CONFIG)) {
+                        db.createObjectStore(STORE_CONFIG, { keyPath: 'chave' });
+                    }
+
+                    if (!db.objectStoreNames.contains(STORE_MOVEMENTS)) {
+                        const store = db.createObjectStore(STORE_MOVEMENTS, { keyPath: 'id', autoIncrement: true });
+                        store.createIndex('data', 'data', { unique: false });
+                    }
+                };
+            });
+        }
+
+        // Salvar configurações no IndexedDB
+        async function salvarConfiguracoes(config) {
+            return new Promise((resolve, reject) => {
+                if (!db) {
+                    reject('IndexedDB não inicializado');
+                    return;
+                }
+
+                const transaction = db.transaction([STORE_CONFIG], 'readwrite');
+                const store = transaction.objectStore(STORE_CONFIG);
+
+                const configs = [
+                    { chave: 'caixaBruto', valor: config.caixaBruto },
+                    { chave: 'vt1Inicial', valor: config.vt1Inicial },
+                    { chave: 'vt2Inicial', valor: config.vt2Inicial },
+                    { chave: 'vt3Inicial', valor: config.vt3Inicial },
+                    { chave: 'vt4Inicial', valor: config.vt4Inicial }
+                ];
+
+                configs.forEach(cfg => store.put(cfg));
+                transaction.oncomplete = () => resolve();
+                transaction.onerror = (event) => reject(event);
+            });
+        }
+
+        // Carregar configurações do IndexedDB
+        async function carregarConfiguracoes() {
+            return new Promise((resolve, reject) => {
+                if (!db) {
+                    resolve({
+                        caixaBruto: 2100,
+                        vt1Inicial: 505,
+                        vt2Inicial: 505,
+                        vt3Inicial: 505,
+                        vt4Inicial: 505
+                    });
+                    return;
+                }
+
+                const transaction = db.transaction([STORE_CONFIG], 'readonly');
+                const store = transaction.objectStore(STORE_CONFIG);
+                const request = store.getAll();
+
+                request.onsuccess = () => {
+                    const configs = request.result;
+                    const result = {
+                        caixaBruto: 2100,
+                        vt1Inicial: 505,
+                        vt2Inicial: 505,
+                        vt3Inicial: 505,
+                        vt4Inicial: 505
+                    };
+
+                    configs.forEach(cfg => {
+                        if (cfg.chave === 'caixaBruto') result.caixaBruto = cfg.valor;
+                        if (cfg.chave === 'vt1Inicial') result.vt1Inicial = cfg.valor;
+                        if (cfg.chave === 'vt2Inicial') result.vt2Inicial = cfg.valor;
+                        if (cfg.chave === 'vt3Inicial') result.vt3Inicial = cfg.valor;
+                        if (cfg.chave === 'vt4Inicial') result.vt4Inicial = cfg.valor;
+                    });
+
+                    resolve(result);
+                };
+                request.onerror = (event) => reject(event);
+            });
+        }
+
+        // Salvar movimentação no IndexedDB
+        async function salvarMovimentacao(movimentacao) {
+            return new Promise((resolve, reject) => {
+                if (!db) {
+                    reject('IndexedDB não inicializado');
+                    return;
+                }
+
+                const transaction = db.transaction([STORE_MOVEMENTS], 'readwrite');
+                const store = transaction.objectStore(STORE_MOVEMENTS);
+                // Remover o id para não conflitar
+                const { id, ...movToSave } = movimentacao;
+                const request = store.add(movToSave);
+
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = (event) => reject(event);
+            });
+        }
+
+        // Carregar todas as movimentações do IndexedDB
+        async function carregarMovimentacoes() {
+            return new Promise((resolve, reject) => {
+                if (!db) {
+                    resolve([]);
+                    return;
+                }
+
+                const transaction = db.transaction([STORE_MOVEMENTS], 'readonly');
+                const store = transaction.objectStore(STORE_MOVEMENTS);
+                const request = store.getAll();
+
+                request.onsuccess = () => resolve(request.result || []);
+                request.onerror = (event) => reject(event);
+            });
+        }
+
+        // Limpar todas as movimentações do IndexedDB
+        async function limparMovimentacoes() {
+            return new Promise((resolve, reject) => {
+                if (!db) {
+                    resolve();
+                    return;
+                }
+
+                const transaction = db.transaction([STORE_MOVEMENTS], 'readwrite');
+                const store = transaction.objectStore(STORE_MOVEMENTS);
+                const request = store.clear();
+
+                request.onsuccess = () => resolve();
+                request.onerror = (event) => reject(event);
+            });
+        }
+
+        function addMovementVazio() {
+            addMovementCompleta('', 'Almoço', { vt1: 0, vt2: 0, vt3: 0, vt4: 0 }, {}, false, false);
+        }
+
+        function addMovementCompleta(data, tipo, valores, fotos, isDomingo = false, isFeriado = false) {
+            const container = document.getElementById('movementsContainer');
+            const movementIndex = globalMovementCounter++;
+            const uniqueId = 'mov_' + movementIndex;
+
+            const newMovement = document.createElement('div');
+            newMovement.className = 'movement-row';
+            newMovement.setAttribute('data-id', uniqueId);
+            newMovement.setAttribute('data-index', movementIndex);
+
+            const dataValue = data || new Date().toISOString().split('T')[0];
+
+            newMovement.innerHTML = `
+                    <div class="movement-header">
+                        <h3>Movimentação ${movementIndex + 1}</h3>
+                        <button type="button" class="btn-remove" onclick="removerMovimentacao(this)">Remover</button>
+                    </div>
+                    <div class="input-group">
+                        <div class="input-field">
+                            <label>Data:</label>
+                            <input type="date" class="data-input" value="${dataValue}" required onchange="atualizarLimite(this)">
+                        </div>
+                        <div class="input-field">
+                            <label>Tipo:</label>
+                            <select class="tipo-input" onchange="atualizarLimite(this)">
+                                <option value="Almoço" ${tipo === 'Almoço' ? 'selected' : ''}>Almoço</option>
+                                <option value="Janta" ${tipo === 'Janta' ? 'selected' : ''}>Janta</option>
+                                <option value="Café" ${tipo === 'Café' ? 'selected' : ''}>Café</option>
+                                <option value="Água" ${tipo === 'Água' ? 'selected' : ''}>Água</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <div class="input-field" style="flex-direction: row; align-items: center; gap: 10px;">
+                            <label style="margin-bottom: 0;">
+                                <input type="checkbox" class="domingo-check" onchange="atualizarLimite(this)" ${isDomingo ? 'checked' : ''}>
+                                📅 Domingo
+                            </label>
+                            <label style="margin-bottom: 0;">
+                                <input type="checkbox" class="feriado-check" onchange="atualizarLimite(this)" ${isFeriado ? 'checked' : ''}>
+                                🎉 Feriado
+                            </label>
+                        </div>
+                    </div>
+                    <div class="vt-section">
+                        <div class="vt-title">📸 Valores e Fotos da NF por VT</div>
+                        <div class="vt-items">
+                            ${[1, 2, 3, 4].map(vt => `
+                                <div class="vt-item">
+                                    <label>VT${vt}</label>
+                                    <input type="number" class="vt${vt}-valor" step="0.01" placeholder="Valor gasto" value="${valores[`vt${vt}`] || 0}" onchange="validarValor(this)">
+                                    <div class="warning" id="warning_${uniqueId}_vt${vt}" style="display:none; font-size:11px; margin-top:5px;"></div>
+                                    <div class="photo-label">📷 Foto da NF:</div>
+                                    <input type="file" class="vt${vt}-foto" accept="image/*" onchange="previewImage(this, 'preview_${uniqueId}_vt${vt}')">
+                                    <div class="photo-preview">
+                                        <div id="preview_${uniqueId}_vt${vt}"></div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="limite-display"></div>
+                `;
+            container.appendChild(newMovement);
+
+            setTimeout(() => {
+                for (let vt = 1; vt <= 4; vt++) {
+                    if (fotos[`vt${vt}`]) {
+                        restaurarFoto(`preview_${uniqueId}_vt${vt}`, fotos[`vt${vt}`]);
+                    }
+                }
+                atualizarLimite(newMovement.querySelector('.tipo-input'));
+            }, 100);
+
+            return uniqueId;
+        }
+
+        function validarValor(input) {
+            const movementRow = input.closest('.movement-row');
+            const dataInput = movementRow.querySelector('.data-input');
+            const tipoSelect = movementRow.querySelector('.tipo-input');
+            const domingoCheck = movementRow.querySelector('.domingo-check');
+            const feriadoCheck = movementRow.querySelector('.feriado-check');
+            const vt = input.className.match(/vt(\d)-valor/)[1];
+            const movementId = movementRow.getAttribute('data-id');
+
+            const valor = parseFloat(input.value) || 0;
+            const data = dataInput.value;
+            const tipo = tipoSelect.value;
+            const isDomingo = domingoCheck.checked;
+            const isFeriado = feriadoCheck.checked;
+            const limite = getLimite(tipo, data, isDomingo, isFeriado);
+
+            const warningDiv = document.getElementById(`warning_${movementId}_vt${vt}`);
+
+            if (!warningDiv) return;
+
+            if (tipo === "Água") {
+                warningDiv.style.display = 'none';
+                return;
+            }
+
+            if (tipo === "Almoço" && (isDomingo || isFeriado)) {
+                if (valor > limite) {
+                    warningDiv.style.display = 'block';
+                    warningDiv.innerHTML = `⚠️ Excede limite de R$ ${limite.toFixed(2)} (Domingo/Feriado). O valor excedente será descontado do caixa.`;
+                    warningDiv.style.color = '#e74c3c';
+                } else {
+                    warningDiv.style.display = 'none';
+                }
+                return;
+            }
+
+            if (limite === 0 && valor > 0) {
+                warningDiv.style.display = 'block';
+                warningDiv.innerHTML = '⚠️ Almoço em dia útil não é permitido! Valor será extrapolação.';
+                warningDiv.style.color = '#e74c3c';
+            } else if (valor > limite && limite > 0) {
+                const extrapolacao = valor - limite;
+                warningDiv.style.display = 'block';
+                warningDiv.innerHTML = `⚠️ Excede limite R$ ${limite.toFixed(2)} em R$ ${extrapolacao.toFixed(2)}`;
+                warningDiv.style.color = '#e74c3c';
+            } else {
+                warningDiv.style.display = 'none';
+            }
+        }
+
+        function atualizarLimite(elemento) {
+            const movementRow = elemento.closest('.movement-row');
+            if (movementRow) {
+                const dataInput = movementRow.querySelector('.data-input');
+                const tipoSelect = movementRow.querySelector('.tipo-input');
+                const domingoCheck = movementRow.querySelector('.domingo-check');
+                const feriadoCheck = movementRow.querySelector('.feriado-check');
+
+                const tipo = tipoSelect.value;
+                const isDomingo = domingoCheck.checked;
+                const isFeriado = feriadoCheck.checked;
+                const limite = getLimite(tipo, dataInput.value, isDomingo, isFeriado);
+
+                let limiteDisplay = movementRow.querySelector('.limite-display');
+
+                if (limiteDisplay) {
+                    if (tipo === "Almoço" && (isDomingo || isFeriado)) {
+                        limiteDisplay.innerHTML = `📌 Limite atual: R$ ${limite.toFixed(2)} (Domingo/Feriado)`;
+                        limiteDisplay.style.color = '#27ae60';
+                    } else if (tipo === "Almoço") {
+                        limiteDisplay.innerHTML = `📌 Limite atual: R$ ${limite.toFixed(2)} (dias úteis - NÃO PERMITIDO)`;
+                        limiteDisplay.style.color = '#e74c3c';
+                    } else if (tipo === "Água") {
+                        limiteDisplay.innerHTML = `📌 Água: Sem limite`;
+                        limiteDisplay.style.color = '#2196f3';
+                    } else {
+                        limiteDisplay.innerHTML = `📌 Limite atual: R$ ${limite.toFixed(2)}`;
+                        limiteDisplay.style.color = '#666';
+                    }
+                }
+
+                for (let vt = 1; vt <= 4; vt++) {
+                    const valorInput = movementRow.querySelector(`.vt${vt}-valor`);
+                    if (valorInput) {
+                        validarValor(valorInput);
+                    }
+                }
+            }
+        }
+
+        function removerMovimentacao(botao) {
+            const movementRow = botao.closest('.movement-row');
+            const container = document.getElementById('movementsContainer');
+            if (container.children.length > 1) {
+                movementRow.remove();
+                salvarTudo();
+            } else {
+                alert('Mantenha pelo menos uma movimentação!');
+            }
+        }
+
+        async function salvarTudo() {
+            // Salvar configurações
+            const config = {
+                caixaBruto: parseFloat(document.getElementById('caixaBruto').value) || 2100,
+                vt1Inicial: parseFloat(document.getElementById('vt1Inicial').value) || 505,
+                vt2Inicial: parseFloat(document.getElementById('vt2Inicial').value) || 505,
+                vt3Inicial: parseFloat(document.getElementById('vt3Inicial').value) || 505,
+                vt4Inicial: parseFloat(document.getElementById('vt4Inicial').value) || 505
+            };
+            await salvarConfiguracoes(config);
+
+            // Limpar movimentações antigas
+            await limparMovimentacoes();
+
+            // Salvar cada movimentação
+            const movements = document.querySelectorAll('.movement-row');
+            for (const movement of movements) {
+                const movementId = movement.getAttribute('data-id');
+                const movimento = {
+                    id: movementId,
+                    data: movement.querySelector('.data-input').value,
+                    tipo: movement.querySelector('.tipo-input').value,
+                    isDomingo: movement.querySelector('.domingo-check').checked,
+                    isFeriado: movement.querySelector('.feriado-check').checked,
+                    vt1: movement.querySelector('.vt1-valor').value,
+                    vt2: movement.querySelector('.vt2-valor').value,
+                    vt3: movement.querySelector('.vt3-valor').value,
+                    vt4: movement.querySelector('.vt4-valor').value,
+                    fotos: {}
+                };
+
+                for (let vt = 1; vt <= 4; vt++) {
+                    const previewDiv = document.getElementById(`preview_${movementId}_vt${vt}`);
+                    const imgElement = previewDiv ? previewDiv.querySelector('img') : null;
+                    if (imgElement && imgElement.src && imgElement.src.startsWith('data:image')) {
+                        movimento.fotos[`vt${vt}`] = imgElement.src;
+                    }
+                }
+
+                await salvarMovimentacao(movimento);
+            }
+
+            document.getElementById('statusBar').innerHTML = `💾 Dados salvos! ${movements.length} movimentações.`;
+            setTimeout(() => {
+                document.getElementById('statusBar').innerHTML = `✅ Pronto! ${movements.length} movimentações salvas.`;
+            }, 2000);
+        }
+
+        async function carregarTudo() {
+            try {
+                const config = await carregarConfiguracoes();
+                document.getElementById('caixaBruto').value = config.caixaBruto;
+                document.getElementById('vt1Inicial').value = config.vt1Inicial;
+                document.getElementById('vt2Inicial').value = config.vt2Inicial;
+                document.getElementById('vt3Inicial').value = config.vt3Inicial;
+                document.getElementById('vt4Inicial').value = config.vt4Inicial;
+
+                const movimentacoes = await carregarMovimentacoes();
+                const container = document.getElementById('movementsContainer');
+                container.innerHTML = '';
+                globalMovementCounter = 0;
+
+                if (movimentacoes && movimentacoes.length > 0) {
+                    for (const mov of movimentacoes) {
+                        addMovementCompleta(
+                            mov.data,
+                            mov.tipo,
+                            {
+                                vt1: mov.vt1,
+                                vt2: mov.vt2,
+                                vt3: mov.vt3,
+                                vt4: mov.vt4
+                            },
+                            mov.fotos || {},
+                            mov.isDomingo || false,
+                            mov.isFeriado || false
+                        );
+                    }
+                    document.getElementById('statusBar').innerHTML = `✅ Dados carregados! ${movimentacoes.length} movimentações restauradas.`;
+                } else {
+                    addMovementCompleta('', 'Almoço', { vt1: 0, vt2: 0, vt3: 0, vt4: 0 }, {}, false, false);
+                    document.getElementById('statusBar').innerHTML = `ℹ️ Nenhuma movimentação salva.`;
+                }
+            } catch (e) {
+                console.error('Erro ao carregar:', e);
+                addMovementCompleta('', 'Almoço', { vt1: 0, vt2: 0, vt3: 0, vt4: 0 }, {}, false, false);
+                document.getElementById('statusBar').innerHTML = `ℹ️ Nenhum dado salvo. Preencha o formulário!`;
+            }
+        }
+
+        async function gerarFluxo() {
+            const btnGerar = document.getElementById('btnGerarFluxo');
+            const originalText = btnGerar.innerHTML;
+            btnGerar.innerHTML = '⏳ Processando...';
+            btnGerar.disabled = true;
+
+            try {
+                // Primeiro salvar tudo no IndexedDB
+                await salvarTudo();
+
+                // Criar um objeto para passar para a página de resultados
+                const dadosParaResultado = {
+                    caixaBruto: parseFloat(document.getElementById('caixaBruto').value) || 0,
+                    vtInicial: {
+                        vt1: parseFloat(document.getElementById('vt1Inicial').value) || 0,
+                        vt2: parseFloat(document.getElementById('vt2Inicial').value) || 0,
+                        vt3: parseFloat(document.getElementById('vt3Inicial').value) || 0,
+                        vt4: parseFloat(document.getElementById('vt4Inicial').value) || 0
+                    },
+                    movimentacoes: []
+                };
+
+                const movements = document.querySelectorAll('.movement-row');
+
+                for (let i = 0; i < movements.length; i++) {
+                    const movement = movements[i];
+                    const movementId = movement.getAttribute('data-id');
+
+                    const data = movement.querySelector('.data-input').value;
+                    const tipo = movement.querySelector('.tipo-input').value;
+                    const isDomingo = movement.querySelector('.domingo-check').checked;
+                    const isFeriado = movement.querySelector('.feriado-check').checked;
+                    const limite = getLimite(tipo, data, isDomingo, isFeriado);
+
+                    const vt1_valor = parseFloat(movement.querySelector('.vt1-valor').value) || 0;
+                    const vt2_valor = parseFloat(movement.querySelector('.vt2-valor').value) || 0;
+                    const vt3_valor = parseFloat(movement.querySelector('.vt3-valor').value) || 0;
+                    const vt4_valor = parseFloat(movement.querySelector('.vt4-valor').value) || 0;
+
+                    const movimento = {
+                        data: data,
+                        descricao: tipo,
+                        limite: limite,
+                        isDomingo: isDomingo,
+                        isFeriado: isFeriado,
+                        vt1: vt1_valor,
+                        vt2: vt2_valor,
+                        vt3: vt3_valor,
+                        vt4: vt4_valor,
+                        fotos: {}
+                    };
+
+                    for (let vt = 1; vt <= 4; vt++) {
+                        const previewDiv = document.getElementById(`preview_${movementId}_vt${vt}`);
+                        if (previewDiv) {
+                            const imgElement = previewDiv.querySelector('img');
+                            if (imgElement && imgElement.src && imgElement.src.startsWith('data:image')) {
+                                movimento.fotos[`vt${vt}`] = imgElement.src;
+                            }
+                        }
+
+                        const valorGasto = movimento[`vt${vt}`];
+                        const isAgua = tipo === "Água";
+                        const isAlmocoDomingoFeriado = (tipo === "Almoço") && (isDomingo || isFeriado);
+
+                        if (isAgua) {
+                            movimento[`vt${vt}_extrapolacao`] = 0;
+                            movimento[`vt${vt}_permitido`] = valorGasto;
+                        } else if (isAlmocoDomingoFeriado) {
+                            movimento[`vt${vt}_extrapolacao`] = 0;
+                            movimento[`vt${vt}_permitido`] = Math.min(valorGasto, limite);
+                        } else if (limite === 0 && valorGasto > 0) {
+                            movimento[`vt${vt}_extrapolacao`] = valorGasto;
+                            movimento[`vt${vt}_permitido`] = 0;
+                        } else if (valorGasto > limite && limite > 0) {
+                            movimento[`vt${vt}_extrapolacao`] = valorGasto - limite;
+                            movimento[`vt${vt}_permitido`] = limite;
+                        } else {
+                            movimento[`vt${vt}_extrapolacao`] = 0;
+                            movimento[`vt${vt}_permitido`] = valorGasto;
+                        }
+                    }
+
+                    dadosParaResultado.movimentacoes.push(movimento);
+                }
+
+                // Usar sessionStorage apenas para os dados (sem as fotos, que já estão no IndexedDB)
+                // As fotos já estão nas prévias, então vamos passar tudo mesmo
+                // Mas vamos comprimir as fotos para reduzir o tamanho
+                for (const mov of dadosParaResultado.movimentacoes) {
+                    for (let vt = 1; vt <= 4; vt++) {
+                        if (mov.fotos[`vt${vt}`] && mov.fotos[`vt${vt}`].length > 50000) {
+                            // Se a foto for muito grande, mantém mesmo assim, sessionStorage pode ter até 5-10MB
+                        }
+                    }
+                }
+
+                sessionStorage.setItem('dadosFluxoCaixa', JSON.stringify(dadosParaResultado));
+                window.open('resultado.html', '_blank');
+
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('Ocorreu um erro ao processar: ' + error.message);
+            } finally {
+                btnGerar.innerHTML = originalText;
+                btnGerar.disabled = false;
+            }
+        }
+
+        function exportarBackup() {
+            const transaction = db.transaction([STORE_CONFIG, STORE_MOVEMENTS], 'readonly');
+            const configStore = transaction.objectStore(STORE_CONFIG);
+            const movementsStore = transaction.objectStore(STORE_MOVEMENTS);
+
+            Promise.all([
+                new Promise(resolve => configStore.getAll().onsuccess = e => resolve(e.target.result)),
+                new Promise(resolve => movementsStore.getAll().onsuccess = e => resolve(e.target.result))
+            ]).then(([configs, movements]) => {
+                const exportData = {
+                    dataExportacao: new Date().toISOString(),
+                    configs: configs,
+                    movements: movements
+                };
+                const dataStr = JSON.stringify(exportData);
+                const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', `backup_fluxo_caixa_${new Date().toISOString().split('T')[0]}.json`);
+                document.body.appendChild(linkElement);
+                linkElement.click();
+                document.body.removeChild(linkElement);
+                alert('✅ Backup exportado com sucesso!');
+            });
+        }
+
+        function importarBackup() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = async (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    try {
+                        const dados = JSON.parse(e.target.result);
+
+                        await limparMovimentacoes();
+
+                        if (dados.configs) {
+                            for (const cfg of dados.configs) {
+                                const transaction = db.transaction([STORE_CONFIG], 'readwrite');
+                                const store = transaction.objectStore(STORE_CONFIG);
+                                store.put(cfg);
+                            }
+                        }
+
+                        if (dados.movements) {
+                            for (const mov of dados.movements) {
+                                await salvarMovimentacao(mov);
+                            }
+                        }
+
+                        alert('✅ Backup importado! A página será recarregada.');
+                        window.location.reload();
+                    } catch (error) {
+                        alert('❌ Erro ao importar: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function limparTudo() {
+            if (confirm('⚠️ ATENÇÃO: Isso vai apagar TODOS os dados (incluindo fotos)! Continuar?')) {
+                sessionStorage.removeItem('dadosFluxoCaixa');
+                window.location.reload();
+            }
+        }
+
+        setInterval(() => {
+            if (document.querySelector('.movement-row')) {
+                salvarTudo();
+            }
+        }, 30000);
+
+        window.addEventListener('beforeunload', () => {
+            salvarTudo();
+        });
+
+        // Inicializar
+        initIndexedDB().then(() => {
+            carregarTudo();
+        }).catch(() => {
+            carregarTudo();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultado - Devolução por VT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow-x: auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: 12px;
+            min-width: 1200px;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px;
+            border: 1px solid #5a67d8;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        td {
+            padding: 8px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f7fafc;
+        }
+
+        .highlight {
+            background-color: #fef5e7;
+            font-weight: bold;
+        }
+
+        .devolucao-row {
+            background-color: #e8f5e9;
+            font-weight: bold;
+        }
+
+        .extrapolacao {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .restante {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .photo-cell img {
+            max-width: 45px;
+            max-height: 45px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid #ddd;
+            padding: 2px;
+        }
+
+            .photo-cell img:hover {
+                transform: scale(1.1);
+                border-color: #667eea;
+            }
+
+        .sem-foto {
+            font-size: 10px;
+            color: #999;
+        }
+
+        .valor-gasto {
+            font-size: 13px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .valor-extrap {
+            font-size: 12px;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+            .valor-extrap.zero {
+                color: #27ae60;
+            }
+
+        .footer-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .final-value {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            font-size: 1.2em;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+        }
+
+            .btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            }
+
+        .developer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+            color: #666;
+        }
+
+            .developer span {
+                color: #764ba2;
+                font-weight: bold;
+            }
+
+        .devolucao-box {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px solid #4caf50;
+        }
+
+            .devolucao-box h3 {
+                color: #2e7d32;
+                margin-bottom: 10px;
+            }
+
+        .total-extrap {
+            font-size: 11px;
+            color: #e74c3c;
+            font-weight: bold;
+            margin-top: 3px;
+        }
+
+        .col-foto {
+            min-width: 60px;
+        }
+
+        .col-valor {
+            min-width: 70px;
+        }
+
+        .col-extrap {
+            min-width: 70px;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #2196f3;
+        }
+
+            .info-box h4 {
+                color: #1976d2;
+                margin-bottom: 8px;
+            }
+
+            .info-box p {
+                margin: 5px 0;
+                font-size: 13px;
+            }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Fluxo de Caixa - Resultados</h1>
+        <div class="subtitle">Com cálculo correto de restante (gasto real descontado)</div>
+        <div id="tabelaContainer"></div>
+        <div class="button-group" style="text-align:center; margin-top:20px;">
+            <button class="btn" onclick="window.print()">🖨️ Imprimir</button>
+            <button class="btn" onclick="window.close()">🔙 Fechar</button>
+        </div>
+        <div class="developer">Desenvolvido por <span>Gamer Extremo</span> 🎮</div>
+    </div>
+    <script>
+        function formatarMoeda(valor) { return 'R$ ' + valor.toFixed(2).replace('.', ','); }
+
+        function formatarData(dataString) {
+            if (!dataString) return '';
+            if (dataString.includes('-')) {
+                const partes = dataString.split('-');
+                return `${partes[2]}/${partes[1]}/${partes[0]}`;
+            }
+            try {
+                const date = new Date(dataString);
+                if (!isNaN(date.getTime())) {
+                    return date.toLocaleDateString('pt-BR');
+                }
+            } catch (e) { }
+            return dataString;
+        }
+
+        function abrirFoto(src) { window.open(src, '_blank'); }
+
+        function gerarCelulaFoto(fotoBase64) {
+            if (fotoBase64 && fotoBase64 !== 'null' && fotoBase64 !== 'undefined' && fotoBase64 !== '') {
+                return `<div class="photo-cell"><img src="${fotoBase64}" onclick="abrirFoto('${fotoBase64}')" title="Nota Fiscal"></div>`;
+            } else {
+                return `<div class="photo-cell"><span class="sem-foto">📷 Sem NF</span></div>`;
+            }
+        }
+
+        function gerarCelulaValor(valor) {
+            return `<div class="valor-gasto">💰 ${formatarMoeda(valor)}</div>`;
+        }
+
+        function gerarCelulaExtrap(valorExtrapolado) {
+            const temExtrap = valorExtrapolado > 0;
+            if (temExtrap) {
+                return `<div class="valor-extrap">⚠️ +${formatarMoeda(valorExtrapolado)}</div>`;
+            } else {
+                return `<div class="valor-extrap zero">✅ R$ 0,00</div>`;
+            }
+        }
+
+        function gerarTabela() {
+            const dadosJSON = sessionStorage.getItem('dadosFluxoCaixa');
+            if (!dadosJSON) {
+                document.getElementById('tabelaContainer').innerHTML = '<div style="text-align:center;padding:50px;"><h2>⚠️ Nenhum dado encontrado!</h2><button class="btn" onclick="window.close()">Voltar</button></div>';
+                return;
+            }
+
+            const dados = JSON.parse(dadosJSON);
+
+            // Inicializar saldos (valores REAIS, descontando gasto total)
+            let saldos = {
+                vt1: dados.vtInicial.vt1,
+                vt2: dados.vtInicial.vt2,
+                vt3: dados.vtInicial.vt3,
+                vt4: dados.vtInicial.vt4
+            };
+
+            let totalExtrapolado = { vt1: 0, vt2: 0, vt3: 0, vt4: 0 };
+            let totalGastoReal = { vt1: 0, vt2: 0, vt3: 0, vt4: 0 };
+            let caixaLiquido = dados.caixaBruto;
+
+            // Montar o resumo do CAIXA INICIAL
+            const caixaInicialHTML = `
+                    <div class="info-box">
+                        <h4>💰 DISTRIBUIÇÃO DO CAIXA INICIAL</h4>
+                        <p><strong>📍 CAIXA Bruto:</strong> ${formatarMoeda(dados.caixaBruto)}</p>
+                        <p><strong>👤 VT1 Inicial:</strong> ${formatarMoeda(dados.vtInicial.vt1)}</p>
+                        <p><strong>👤 VT2 Inicial:</strong> ${formatarMoeda(dados.vtInicial.vt2)}</p>
+                        <p><strong>👤 VT3 Inicial:</strong> ${formatarMoeda(dados.vtInicial.vt3)}</p>
+                        <p><strong>👤 VT4 Inicial:</strong> ${formatarMoeda(dados.vtInicial.vt4)}</p>
+                        <p style="margin-top:8px; padding-top:5px; border-top:1px solid #ccc;"><strong>📊 TOTAL:</strong> ${formatarMoeda(dados.caixaBruto)}</p>
+                    </div>
+                `;
+
+            let html = caixaInicialHTML;
+
+            html += `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th rowspan="2" style="width:80px">Data</th>
+                                <th rowspan="2" style="width:100px">Tipo</th>
+                                <th rowspan="2" style="width:60px">Limite</th>
+                                <th colspan="3" style="width:180px">VT1</th>
+                                <th colspan="3" style="width:180px">VT2</th>
+                                <th colspan="3" style="width:180px">VT3</th>
+                                <th colspan="3" style="width:180px">VT4</th>
+                                <th rowspan="2" style="width:90px">Total Gasto</th>
+                                <th rowspan="2" style="width:90px">CAIXA LIQUIDO</th>
+                            </tr>
+                            <tr style="background:#f0f0f0;">
+                                <th>📷 NF</th><th>💰 Valor</th><th>⚠️ Extrap</th>
+                                <th>📷 NF</th><th>💰 Valor</th><th>⚠️ Extrap</th>
+                                <th>📷 NF</th><th>💰 Valor</th><th>⚠️ Extrap</th>
+                                <th>📷 NF</th><th>💰 Valor</th><th>⚠️ Extrap</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+            
+            dados.movimentacoes.forEach((mov, idx) => {
+                const limite = mov.limite;
+                const isAgua = mov.descricao === "Água";
+                const isAlmocoDomingoFeriado = (mov.descricao === "Almoço") && (mov.isDomingo || mov.isFeriado);
+
+                // Calcular valores extrapolados para cada VT
+                let vt1_extrap, vt2_extrap, vt3_extrap, vt4_extrap;
+
+                if (isAgua) {
+                    vt1_extrap = 0;
+                    vt2_extrap = 0;
+                    vt3_extrap = 0;
+                    vt4_extrap = 0;
+                } else if (isAlmocoDomingoFeriado) {
+                    vt1_extrap = 0;
+                    vt2_extrap = 0;
+                    vt3_extrap = 0;
+                    vt4_extrap = 0;
+                } else {
+                    vt1_extrap = mov.vt1_extrapolacao !== undefined ? mov.vt1_extrapolacao : Math.max(0, mov.vt1 - limite);
+                    vt2_extrap = mov.vt2_extrapolacao !== undefined ? mov.vt2_extrapolacao : Math.max(0, mov.vt2 - limite);
+                    vt3_extrap = mov.vt3_extrapolacao !== undefined ? mov.vt3_extrapolacao : Math.max(0, mov.vt3 - limite);
+                    vt4_extrap = mov.vt4_extrapolacao !== undefined ? mov.vt4_extrapolacao : Math.max(0, mov.vt4 - limite);
+                }
+                
+
+                //caixaLiquido -= totalGastoMov;
+                const totalGastoMov = mov.vt1 + mov.vt2 + mov.vt3 + mov.vt4;
+                const totalExtrapMov = vt1_extrap + vt2_extrap + vt3_extrap + vt4_extrap;
+
+                // Acumular totais de extrapolação
+                totalExtrapolado.vt1 += vt1_extrap;
+                totalExtrapolado.vt2 += vt2_extrap;
+                totalExtrapolado.vt3 += vt3_extrap;
+                totalExtrapolado.vt4 += vt4_extrap;
+
+                // Acumular gasto real por VT
+                totalGastoReal.vt1 += mov.vt1;
+                totalGastoReal.vt2 += mov.vt2;
+                totalGastoReal.vt3 += mov.vt3;
+                totalGastoReal.vt4 += mov.vt4;
+
+                // Atualizar saldos (subtrai o GASTO REAL total, não apenas o permitido)
+                saldos.vt1 -= mov.vt1;
+                saldos.vt2 -= mov.vt2;
+                saldos.vt3 -= mov.vt3;
+                saldos.vt4 -= mov.vt4;
+
+                caixaLiquido -= totalGastoMov;
+
+                
+                // Ícone para a refeição
+                let icone = "";
+                if (mov.descricao === "Almoço") icone = "🍽️";
+                else if (mov.descricao === "Janta") icone = "🍜";
+                else if (mov.descricao === "Café") icone = "☕";
+                else if (mov.descricao === "Água") icone = "💧";
+
+                
+                // Texto adicional para limite especial
+                let limiteTexto = formatarMoeda(limite);
+                if (mov.descricao === "Almoço" && (mov.isDomingo || mov.isFeriado)) {
+                    limiteTexto += '<br><span style="font-size:9px; color:#27ae60;">(Domingo/Feriado)</span>';
+                } else if (mov.descricao === "Almoço") {
+                    limiteTexto += '<br><span style="font-size:9px; color:#e74c3c;">(dias úteis)</span>';
+                }
+
+                html += `
+                            <tr>
+                                <td>${formatarData(mov.data)}</td>
+                                <td><strong>${icone} ${mov.descricao}</strong></td>
+                                <td>${limiteTexto}</td>
+
+                                <!-- VT1 -->
+                                <td class="col-foto">${gerarCelulaFoto(mov.fotos?.vt1)}</td>
+                                <td class="col-valor">${gerarCelulaValor(mov.vt1)}</td>
+                                <td class="col-extrap">${gerarCelulaExtrap(vt1_extrap)}</td>
+
+                                <!-- VT2 -->
+                                <td class="col-foto">${gerarCelulaFoto(mov.fotos?.vt2)}</td>
+                                <td class="col-valor">${gerarCelulaValor(mov.vt2)}</td>
+                                <td class="col-extrap">${gerarCelulaExtrap(vt2_extrap)}</td>
+
+                                <!-- VT3 -->
+                                <td class="col-foto">${gerarCelulaFoto(mov.fotos?.vt3)}</td>
+                                <td class="col-valor">${gerarCelulaValor(mov.vt3)}</td>
+                                <td class="col-extrap">${gerarCelulaExtrap(vt3_extrap)}</td>
+
+                                <!-- VT4 -->
+                                <td class="col-foto">${gerarCelulaFoto(mov.fotos?.vt4)}</td>
+                                <td class="col-valor">${gerarCelulaValor(mov.vt4)}</td>
+                                <td class="col-extrap">${gerarCelulaExtrap(vt4_extrap)}</td>
+
+                                <!-- Total Gasto e Extrapolação Total -->
+                                <td>
+                                    <strong>${formatarMoeda(totalGastoMov)}</strong>
+                                    ${totalExtrapMov > 0 ? `<div class="total-extrap">⚠️ Extrap Total: ${formatarMoeda(totalExtrapMov)}</div>` : ''}
+                                </td>
+                                <td><strong>${formatarMoeda(caixaLiquido)}</strong></td>
+                            </tr>
+                        `;
+            });
+
+            // Calcular valor a devolver = Restante do caixa (saldo real) + Extrapolação
+            const valorDevolver = {
+                vt1: saldos.vt1 + totalExtrapolado.vt1,
+                vt2: saldos.vt2 + totalExtrapolado.vt2,
+                vt3: saldos.vt3 + totalExtrapolado.vt3,
+                vt4: saldos.vt4 + totalExtrapolado.vt4
+            };
+
+            // Linha do CAIXA INICIAL na tabela
+            const dataAtual = new Date().toISOString().split('T')[0];
+            const totalCaixaInicial = dados.vtInicial.vt1 + dados.vtInicial.vt2 + dados.vtInicial.vt3 + dados.vtInicial.vt4;
+
+
+            html += `<tr class="devolucao-row">
+                <td colspan="3"><strong>📊 RESULTADO FINAL POR VT</strong></td>
+
+                            <!-- VT1 Resultado -->
+                            <td colspan="3">
+                                <strong>Restante (Saldo Real): ${formatarMoeda(saldos.vt1)}</strong><br>
+                                <span class="extrapolacao">Extrapolação: ${formatarMoeda(totalExtrapolado.vt1)}</span><br>
+                                <span class="restante">💰 Devolver: ${formatarMoeda(valorDevolver.vt1)}</span>
+                            </td
+
+                            <!-- VT2 Resultado -->
+                            <td colspan="3">
+                                <strong>Restante (Saldo Real): ${formatarMoeda(saldos.vt2)}</strong><br>
+                                <span class="extrapolacao">Extrapolação: ${formatarMoeda(totalExtrapolado.vt2)}</span><br>
+                                <span class="restante">💰 Devolver: ${formatarMoeda(valorDevolver.vt2)}</span>
+                            </td
+
+                            <!-- VT3 Resultado -->
+                            <td colspan="3">
+                                <strong>Restante (Saldo Real): ${formatarMoeda(saldos.vt3)}</strong><br>
+                                <span class="extrapolacao">Extrapolação: ${formatarMoeda(totalExtrapolado.vt3)}</span><br>
+                                <span class="restante">💰 Devolver: ${formatarMoeda(valorDevolver.vt3)}</span>
+                            </td
+
+                            <!-- VT4 Resultado -->
+                            <td colspan="3">
+                                <strong>Restante (Saldo Real): ${formatarMoeda(saldos.vt4)}</strong><br>
+                                <span class="extrapolacao">Extrapolação: ${formatarMoeda(totalExtrapolado.vt4)}</span><br>
+                                <span class="restante">💰 Devolver: ${formatarMoeda(valorDevolver.vt4)}</span>
+                            </td
+
+                <td colspan="2"></td>
+             </tr>`;
+
+
+            const totalGeralExtrapolado = totalExtrapolado.vt1 + totalExtrapolado.vt2 + totalExtrapolado.vt3 + totalExtrapolado.vt4;
+            const totalRestante = saldos.vt1 + saldos.vt2 + saldos.vt3 + saldos.vt4;
+            const totalDevolver = valorDevolver.vt1 + valorDevolver.vt2 + valorDevolver.vt3 + valorDevolver.vt4;
+
+            html += `
+                        <div class="footer-info">
+                            <h3>📌 Resumo Final por VT</h3>
+                            <table style="width:100%; margin-top:10px;">
+                                <tr style="background:#667eea; color:white;">
+                                    <th>VT</th><th>Restante do Caixa</th><th>Total Extrapolado</th><th>💰 VALOR A DEVOLVER</th>
+                                </tr>
+                                <tr>
+                                    <td><strong>VT1</strong></td>
+                                    <td class="restante">${formatarMoeda(saldos.vt1)}</td>
+                                    <td class="extrapolacao">${formatarMoeda(totalExtrapolado.vt1)}</td>
+                                    <!--<td class="restante"><strong>${formatarMoeda(valorDevolver.vt1)}</strong></td>-->
+                                    <td class="restante"><strong>${formatarMoeda(saldos.vt1 + totalExtrapolado.vt1)}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>VT2</strong></td>
+                                    <td class="restante">${formatarMoeda(saldos.vt2)}</td>
+                                    <td class="extrapolacao">${formatarMoeda(totalExtrapolado.vt2)}</td>
+                                    <!--<td class="restante"><strong>${formatarMoeda(valorDevolver.vt2)}</strong></td>-->
+                                    <td class="restante"><strong>${formatarMoeda(saldos.vt2 + totalExtrapolado.vt2)}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>VT3</strong></td>
+                                    <td class="restante">${formatarMoeda(saldos.vt3)}</td>
+                                    <td class="extrapolacao">${formatarMoeda(totalExtrapolado.vt3)}</td>
+                                    <!--<td class="restante"><strong>${formatarMoeda(valorDevolver.vt3)}</strong></td>-->
+                                    <td class="restante"><strong>${formatarMoeda(saldos.vt3 + totalExtrapolado.vt3)}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>VT4</strong></td>
+                                    <td class="restante">${formatarMoeda(saldos.vt4)}</td>
+                                    <td class="extrapolacao">${formatarMoeda(totalExtrapolado.vt4)}</td>
+                                    <!--<td class="restante"><strong>${formatarMoeda(valorDevolver.vt4)}</strong></td>-->
+                                    <td class="restante"><strong>${formatarMoeda(saldos.vt4 + totalExtrapolado.vt4)}</strong></td>
+                                </tr>
+                                <tr style="background:#e8f5e9; font-weight:bold;">
+                                    <td><strong>TOTAL</strong></td>
+                                    <td>${formatarMoeda(totalRestante)}</td>
+                                    <td class="extrapolacao">+ ${formatarMoeda(totalGeralExtrapolado)}</td>
+                                    <td class="restante"><strong>${formatarMoeda(totalDevolver)}</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div class="devolucao-box">
+                            <h3>💰 VALOR TOTAL A SER DEVOLVIDO AO ADMINISTRADOR</h3>
+                            <p style="font-size:24px; text-align:center; font-weight:bold;">${formatarMoeda(totalDevolver)}</p>
+
+                            <p style="text-align:center; margin-top:10px;">
+                                📌 Fórmula: Restante do caixa (${formatarMoeda(totalRestante)}) + Extrapolação Total (${formatarMoeda(totalGeralExtrapolado)})
+                            </p>
+
+                            <p style="text-align:center; margin-top:10px;">
+                            📌 Fórmula: Saldo Real (Restante) + Extrapolação Total<br>
+                            📌 ${formatarMoeda(totalRestante)} + ${formatarMoeda(totalGeralExtrapolado)} = ${formatarMoeda(totalDevolver)}
+                        </p>
+
+
+
+                        </div>
+
+                        <div class="final-value">
+                            💰 <strong>SALDO FINAL EM CAIXA: ${formatarMoeda(caixaLiquido)}</strong> 💰
+                        </div>
+                    `;
+
+            document.getElementById('tabelaContainer').innerHTML = html;
+        }
+
+        gerarTabela();
+    </script>
+</body>
+</html>
