@@ -1,4 +1,4 @@
-cat > README.md << 'EOF'
+
 # 📊 Vigilantes Em Trânsito - Sistema de Fluxo de Caixa
 
 ## 📌 Sobre o Projeto
@@ -40,4 +40,4 @@ cat > README.md << 'EOF'
 
 ## 📌 Versão
 **V_1.1** - Funcionando perfeitamente
-EOF
+
